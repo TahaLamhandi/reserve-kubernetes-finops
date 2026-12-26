@@ -1,0 +1,56 @@
+﻿name: Validate candidate
+on:
+  pull_request:
+    paths:
+      - 'apps/**'
+      - 'charts/**'
+      - 'load/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'requirements-dev.txt'
+      - '.github/workflows/validate-candidate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m unittest discover -s tests -v
+  compare:
+    needs: unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-dev.txt
+      - uses: helm/kind-action@v1
+        with:
+          cluster_name: finops-ci
+          config: kind/cluster.yaml
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.17.3
+      - run: docker build -t finops-demo:ci apps/demo-api
+      - run: kind load docker-image finops-demo:ci --name finops-ci
+      - run: helm upgrade --install demo-app charts/demo-app -n demo --create-namespace --set-string image.tag=ci --wait
+      - name: Install usage measurements
+        run: |
+          helm repo add metrics-server https://kubernetes-sigs.github.io/metrics-server/
+          helm upgrade --install metrics-server metrics-server/metrics-server --version 3.14.0 -n kube-system -f monitoring/metrics-server-values.yaml --wait --timeout 5m
+          sleep 30
+      - name: Compare resources, SLOs, and rollback
+        run: python scripts/validate-candidate.py --kubeconfig "$HOME/.kube/config" --context kind-finops-ci --cluster finops-ci --rollback-drill --output .local/ci-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: optimization-evidence
+          path: .local/ci-evidence/

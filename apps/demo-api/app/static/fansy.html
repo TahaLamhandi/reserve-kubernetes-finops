@@ -1,0 +1,76 @@
+﻿<!doctype html>
+<html lang="fr-MA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffaf5">
+  <title>Fansy — Boutique high-tech au Maroc</title>
+  <link rel="stylesheet" href="/static/fansy.css">
+  <script src="/static/fansy.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#catalogue">Aller au catalogue</a>
+  <header class="header">
+    <div class="utility"><div class="wrap"><span>Maroc · Prix en dirhams</span><a href="#about">À propos de Fansy</a></div></div>
+    <div class="wrap header-inner">
+      <a class="brand" href="/" aria-label="Fansy, accueil"><span class="brand-mark" aria-hidden="true"></span>fansy<span class="brand-dot">.</span></a>
+      <form class="search" role="search" id="search-form">
+        <label class="sr-only" for="search">Rechercher un produit</label>
+        <input id="search" type="search" placeholder="Rechercher un PC, un téléphone, une souris…">
+        <button type="submit">Rechercher</button>
+      </form>
+      <button class="cart-button" id="open-cart" type="button"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 8h16l1 13H3L4 8Z"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/></svg> Panier <span id="cart-count">0</span></button>
+    </div>
+    <nav class="wrap categories" aria-label="Catégories" id="categories">
+      <button data-category="" aria-pressed="true">Tout le catalogue</button>
+      <button data-category="Informatique" aria-pressed="false">Informatique</button>
+      <button data-category="Téléphonie" aria-pressed="false">Téléphonie</button>
+      <button data-category="Gaming" aria-pressed="false">Gaming</button>
+      <button data-category="Éclairage" aria-pressed="false">Éclairage</button>
+      <button data-category="Audio" aria-pressed="false">Audio</button>
+      <button data-category="Réseau" aria-pressed="false">Réseau</button>
+      <button data-category="promotions" aria-pressed="false">Promotions</button>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">LES OFFRES FANSY</p>
+        <h1 id="hero-title">Votre espace.<br>À votre façon.</h1>
+        <p>Du portable au dernier détail de votre setup, retrouvez l’essentiel high-tech à prix marocains.</p>
+        <button class="hero-link" id="show-offers" type="button">Voir les promotions <span aria-hidden="true">→</span></button>
+      </div>
+      <img class="hero-art" src="/static/fansy/promotion.webp" alt="Ordinateur portable, téléphone et accessoires sur un bureau orange" width="1104" height="736" fetchpriority="high">
+    </section>
+    <nav class="collections" aria-label="Explorer les rayons">
+      <button class="collection collection-computing" type="button" data-collection="Informatique">
+        <span><strong>Informatique</strong><small>PC portables</small></span><i class="collection-object" aria-hidden="true"><b></b></i><span class="collection-arrow" aria-hidden="true">↗</span>
+      </button>
+      <button class="collection collection-gaming" type="button" data-collection="Gaming">
+        <span><strong>Gaming</strong><small>Souris, claviers et tapis RGB</small></span><i class="collection-object" aria-hidden="true"><b></b></i><span class="collection-arrow" aria-hidden="true">↗</span>
+      </button>
+      <button class="collection collection-phone" type="button" data-collection="Téléphonie">
+        <span><strong>Téléphonie</strong><small>Smartphones et chargeurs</small></span><i class="collection-object" aria-hidden="true"><b></b></i><span class="collection-arrow" aria-hidden="true">↗</span>
+      </button>
+    </nav>
+    <section class="catalogue" id="catalogue" aria-labelledby="catalogue-title">
+      <div class="catalogue-head">
+        <div><h2 id="catalogue-title">Découvrez le catalogue</h2><p id="catalogue-status" role="status">Chargement des produits…</p></div>
+        <label class="sort">Trier par <select id="sort"><option value="featured">Notre sélection</option><option value="price">Prix croissant</option><option value="name">Nom</option></select></label>
+      </div>
+      <div class="product-grid" id="products"></div>
+    </section>
+  </main>
+  <footer class="footer" id="about"><div class="wrap"><a class="brand" href="/">fansy<span class="brand-dot">.</span></a><span>Boutique de démonstration · Prix indicatifs en dirhams marocains · Photos illustratives</span></div></footer>
+  <dialog id="product-dialog" aria-labelledby="product-title">
+    <form method="dialog"><button class="close" aria-label="Fermer">×</button></form>
+    <div id="product-details"></div>
+  </dialog>
+  <dialog id="cart-dialog" aria-labelledby="cart-title">
+    <form method="dialog"><button class="close" aria-label="Fermer">×</button></form>
+    <h2 id="cart-title">Votre panier</h2><div id="cart-lines"></div>
+    <div class="cart-summary"><strong>Total estimé</strong><strong id="cart-total">0 DH</strong></div>
+    <p id="cart-note" role="status"></p>
+  </dialog>
+</body>
+</html>

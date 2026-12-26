@@ -1,0 +1,879 @@
+{{- if .Values.monitoring.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-dashboard
+  labels:
+    grafana_dashboard: "1"
+data:
+  {{ .Release.Name }}.json: |
+    {
+      "uid": "{{ .Release.Name }}-finops",
+      "title": "Reserve · {{ .Release.Name }} FinOps",
+      "tags": [
+        "finops",
+        "reserve"
+      ],
+      "schemaVersion": 39,
+      "version": 2,
+      "refresh": "15s",
+      "time": {
+        "from": "now-30m",
+        "to": "now"
+      },
+      "timezone": "browser",
+      "panels": [
+        {
+          "id": 1,
+          "title": "CPU requested · millicores",
+          "type": "stat",
+          "gridPos": {
+            "x": 0,
+            "y": 0,
+            "w": 6,
+            "h": 4
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:m",
+              "decimals": 1,
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#A98BDD"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 12,
+                "showPoints": "never",
+                "spanNulls": false,
+                "axisBorderShow": false
+              }
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "expr": "sum(kube_pod_container_resource_requests{namespace=\"{{ .Release.Namespace }}\",pod=~\"{{ .Release.Name }}-[a-z0-9]+-[a-z0-9]+\",container=\"demo-api\",resource=\"cpu\"}) * 1000",
+              "legendFormat": "CPU requested",
+              "refId": "A"
+            }
+          ],
+          "options": {
+            "colorMode": "background",
+            "graphMode": "area",
+            "textMode": "value_and_name",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          }
+        },
+        {
+          "id": 2,
+          "title": "Memory requested · MiB",
+          "type": "stat",
+          "gridPos": {
+            "x": 6,
+            "y": 0,
+            "w": 6,
+            "h": 4
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix: MiB",
+              "decimals": 1,
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#E7B999"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 12,
+                "showPoints": "never",
+                "spanNulls": false,
+                "axisBorderShow": false
+              }
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "expr": "sum(kube_pod_container_resource_requests{namespace=\"{{ .Release.Namespace }}\",pod=~\"{{ .Release.Name }}-[a-z0-9]+-[a-z0-9]+\",container=\"demo-api\",resource=\"memory\"}) / 1048576",
+              "legendFormat": "Memory requested",
+              "refId": "A"
+            }
+          ],
+          "options": {
+            "colorMode": "background",
+            "graphMode": "area",
+            "textMode": "value_and_name",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          }
+        },
+        {
+          "id": 3,
+          "title": "p95 latency · SLO < 500 ms",
+          "type": "stat",
+          "gridPos": {
+            "x": 12,
+            "y": 0,
+            "w": 6,
+            "h": 4
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ms",
+              "decimals": 1,
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#65BDA4"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 12,
+                "showPoints": "never",
+                "spanNulls": false,
+                "axisBorderShow": false
+              }
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "expr": "1000 * histogram_quantile(0.95, sum by (le) (rate(demo_http_request_duration_seconds_bucket{namespace=\"{{ .Release.Namespace }}\",service=\"{{ .Release.Name }}\",route=~\"{{ .Values.monitoring.trafficRoute | default "/work" }}\"}[2m])))",
+              "legendFormat": "p95 latency",
+              "refId": "A"
+            }
+          ],
+          "options": {
+            "colorMode": "background",
+            "graphMode": "area",
+            "textMode": "value_and_name",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          }
+        },
+        {
+          "id": 4,
+          "title": "Estimated request cost / month",
+          "type": "stat",
+          "gridPos": {
+            "x": 18,
+            "y": 0,
+            "w": 6,
+            "h": 4
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "currencyUSD",
+              "decimals": 1,
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#7FA7CD"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 12,
+                "showPoints": "never",
+                "spanNulls": false,
+                "axisBorderShow": false
+              }
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "expr": "((sum(kube_pod_container_resource_requests{namespace=\"{{ .Release.Namespace }}\",pod=~\"{{ .Release.Name }}-[a-z0-9]+-[a-z0-9]+\",container=\"demo-api\",resource=\"cpu\"}) * 1000) / 1000 * 0.031611 + (sum(kube_pod_container_resource_requests{namespace=\"{{ .Release.Namespace }}\",pod=~\"{{ .Release.Name }}-[a-z0-9]+-[a-z0-9]+\",container=\"demo-api\",resource=\"memory\"}) / 1048576) / 1024 * 0.004237) * 730",
+              "legendFormat": "Illustrative reservation cost",
+              "refId": "A"
+            }
+          ],
+          "options": {
+            "colorMode": "background",
+            "graphMode": "area",
+            "textMode": "value_and_name",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          }
+        },
+        {
+          "id": 5,
+          "title": "CPU · usage versus reservation",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 0,
+            "y": 4,
+            "w": 12,
+            "h": 8
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:m",
+              "decimals": 1,
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#A98BDD"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 12,
+                "showPoints": "never",
+                "spanNulls": false,
+                "axisBorderShow": false
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Requested"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#A6B3C9"
+                    }
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        7,
+                        5
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "targets": [
+            {
+              "expr": "max(sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"{{ .Release.Namespace }}\",pod=~\"{{ .Release.Name }}-[a-z0-9]+-[a-z0-9]+\",container=\"demo-api\"}[1m]))) * 1000",
+              "legendFormat": "Used",
+              "refId": "A"
+            },
+            {
+              "expr": "sum(kube_pod_container_resource_requests{namespace=\"{{ .Release.Namespace }}\",pod=~\"{{ .Release.Name }}-[a-z0-9]+-[a-z0-9]+\",container=\"demo-api\",resource=\"cpu\"}) * 1000",
+              "legendFormat": "Requested",
+              "refId": "B"
+            }
+          ],
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            },
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            }
+          }
+        },
+        {
+          "id": 6,
+          "title": "Memory · working set versus reservation",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 12,
+            "y": 4,
+            "w": 12,
+            "h": 8
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix: MiB",
+              "decimals": 1,
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#65BDA4"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 12,
+                "showPoints": "never",
+                "spanNulls": false,
+                "axisBorderShow": false
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Requested"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#A6B3C9"
+                    }
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        7,
+                        5
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "targets": [
+            {
+              "expr": "max(container_memory_working_set_bytes{namespace=\"{{ .Release.Namespace }}\",pod=~\"{{ .Release.Name }}-[a-z0-9]+-[a-z0-9]+\",container=\"demo-api\"}) / 1048576",
+              "legendFormat": "Used",
+              "refId": "A"
+            },
+            {
+              "expr": "sum(kube_pod_container_resource_requests{namespace=\"{{ .Release.Namespace }}\",pod=~\"{{ .Release.Name }}-[a-z0-9]+-[a-z0-9]+\",container=\"demo-api\",resource=\"memory\"}) / 1048576",
+              "legendFormat": "Requested",
+              "refId": "B"
+            }
+          ],
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            },
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            }
+          }
+        },
+        {
+          "id": 7,
+          "title": "Request rate · controlled traffic",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 0,
+            "y": 12,
+            "w": 8,
+            "h": 7
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "reqps",
+              "decimals": 1,
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#7FA7CD"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 12,
+                "showPoints": "never",
+                "spanNulls": false,
+                "axisBorderShow": false
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Requested"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#A6B3C9"
+                    }
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        7,
+                        5
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "targets": [
+            {
+              "expr": "sum(rate(demo_http_requests_total{namespace=\"{{ .Release.Namespace }}\",service=\"{{ .Release.Name }}\",route=~\"{{ .Values.monitoring.trafficRoute | default "/work" }}\"}[1m]))",
+              "legendFormat": "Requests",
+              "refId": "A"
+            }
+          ],
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            },
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            }
+          }
+        },
+        {
+          "id": 8,
+          "title": "Latency · p95 under load",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 8,
+            "y": 12,
+            "w": 8,
+            "h": 7
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ms",
+              "decimals": 1,
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#A98BDD"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 12,
+                "showPoints": "never",
+                "spanNulls": false,
+                "axisBorderShow": false
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Requested"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#A6B3C9"
+                    }
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        7,
+                        5
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "targets": [
+            {
+              "expr": "1000 * histogram_quantile(0.95, sum by (le) (rate(demo_http_request_duration_seconds_bucket{namespace=\"{{ .Release.Namespace }}\",service=\"{{ .Release.Name }}\",route=~\"{{ .Values.monitoring.trafficRoute | default "/work" }}\"}[2m])))",
+              "legendFormat": "p95",
+              "refId": "A"
+            },
+            {
+              "expr": "vector(500)",
+              "legendFormat": "SLO",
+              "refId": "B"
+            }
+          ],
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            },
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            }
+          }
+        },
+        {
+          "id": 9,
+          "title": "HTTP failure rate · SLO < 1%",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 16,
+            "y": 12,
+            "w": 8,
+            "h": 7
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "decimals": 1,
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#E7B999"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 12,
+                "showPoints": "never",
+                "spanNulls": false,
+                "axisBorderShow": false
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Requested"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#A6B3C9"
+                    }
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        7,
+                        5
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "targets": [
+            {
+              "expr": "(sum(rate(demo_http_requests_total{namespace=\"{{ .Release.Namespace }}\",service=\"{{ .Release.Name }}\",route=~\"{{ .Values.monitoring.trafficRoute | default "/work" }}\",status!~\"2..|3..\"}[2m])) or vector(0)) / clamp_min(sum(rate(demo_http_requests_total{namespace=\"{{ .Release.Namespace }}\",service=\"{{ .Release.Name }}\",route=~\"{{ .Values.monitoring.trafficRoute | default "/work" }}\"}[2m])), 0.001) * 100",
+              "legendFormat": "Failures",
+              "refId": "A"
+            }
+          ],
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            },
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            }
+          }
+        },
+        {
+          "id": 10,
+          "title": "Estimated monthly allocation · reference versus current",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 0,
+            "y": 19,
+            "w": 12,
+            "h": 7
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "currencyUSD",
+              "decimals": 1,
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#65BDA4"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 12,
+                "showPoints": "never",
+                "spanNulls": false,
+                "axisBorderShow": false
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Requested"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#A6B3C9"
+                    }
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        7,
+                        5
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "targets": [
+            {
+              "expr": "((sum(kube_pod_container_resource_requests{namespace=\"{{ .Release.Namespace }}\",pod=~\"{{ .Release.Name }}-[a-z0-9]+-[a-z0-9]+\",container=\"demo-api\",resource=\"cpu\"}) * 1000) / 1000 * 0.031611 + (sum(kube_pod_container_resource_requests{namespace=\"{{ .Release.Namespace }}\",pod=~\"{{ .Release.Name }}-[a-z0-9]+-[a-z0-9]+\",container=\"demo-api\",resource=\"memory\"}) / 1048576) / 1024 * 0.004237) * 730",
+              "legendFormat": "Current",
+              "refId": "A"
+            },
+            {
+              "expr": "vector((0.25 * 0.031611 + 0.25 * 0.004237) * 730)",
+              "legendFormat": "Reference 250m / 256Mi",
+              "refId": "B"
+            }
+          ],
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            },
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            }
+          }
+        },
+        {
+          "id": 11,
+          "title": "CPU reservation utilization",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 12,
+            "y": 19,
+            "w": 12,
+            "h": 7
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "decimals": 1,
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#A98BDD"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 12,
+                "showPoints": "never",
+                "spanNulls": false,
+                "axisBorderShow": false
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Requested"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#A6B3C9"
+                    }
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        7,
+                        5
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "targets": [
+            {
+              "expr": "(max(sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"{{ .Release.Namespace }}\",pod=~\"{{ .Release.Name }}-[a-z0-9]+-[a-z0-9]+\",container=\"demo-api\"}[1m]))) * 1000) / clamp_min((sum(kube_pod_container_resource_requests{namespace=\"{{ .Release.Namespace }}\",pod=~\"{{ .Release.Name }}-[a-z0-9]+-[a-z0-9]+\",container=\"demo-api\",resource=\"cpu\"}) * 1000), 1) * 100",
+              "legendFormat": "Utilization",
+              "refId": "A"
+            }
+          ],
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            },
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            }
+          }
+        },
+        {
+          "id": 12,
+          "title": "How to read this dashboard",
+          "type": "text",
+          "gridPos": {
+            "x": 0,
+            "y": 26,
+            "w": 24,
+            "h": 4
+          },
+          "options": {
+            "mode": "markdown",
+            "content": "**Observe → recommend → validate → approve → Git sync → verify.**\n\nCompare requested capacity with actual usage under the same traffic. Requests affect scheduling; limits remain unchanged. Example prices are $0.031611/core-hour and $0.004237/GiB-hour at 730 hours/month. These are reservation estimates, not a cloud bill. [Open the Reserve control room](http://localhost:8000)."
+          }
+        }
+      ],
+      "annotations": {
+        "list": [
+          {
+            "builtIn": 1,
+            "datasource": {
+              "type": "grafana",
+              "uid": "-- Grafana --"
+            },
+            "enable": true,
+            "hide": false,
+            "iconColor": "#A98BDD",
+            "name": "Deployment events",
+            "type": "dashboard"
+          }
+        ]
+      }
+    }
+{{- end }}

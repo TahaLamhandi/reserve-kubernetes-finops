@@ -1,0 +1,5 @@
+# Advisory candidate; requires load validation and human review.
+resources:
+  requests:
+    cpu: 191m
+    memory: 250Mi

@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: finops
+  namespace: argocd
+spec:
+  description: Reviewed FinOps workload changes in the demo namespace
+  sourceRepos:
+    - REPLACE_WITH_GIT_REPOSITORY_URL
+  destinations:
+    - namespace: demo
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: apps
+      kind: Deployment
+    - group: ""
+      kind: Service
+    - group: ""
+      kind: ConfigMap
+    - group: ""
+      kind: PersistentVolumeClaim
+    - group: monitoring.coreos.com
+      kind: ServiceMonitor
+    - group: autoscaling.k8s.io
+      kind: VerticalPodAutoscaler

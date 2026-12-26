@@ -1,0 +1,36 @@
+# Set repoURL to your Git repository before applying.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: REPLACE_WITH_RELEASE_NAME
+  namespace: argocd
+spec:
+  project: finops
+  source:
+    repoURL: REPLACE_WITH_GIT_REPOSITORY_URL
+    targetRevision: REPLACE_WITH_GIT_REVISION
+    path: charts/demo-app
+    helm:
+      releaseName: REPLACE_WITH_RELEASE_NAME
+      valueFiles:
+        - values.yaml
+        - values-candidate.yaml
+      parameters:
+        - name: persistence.enabled
+          value: "true"
+        - name: auth.existingSecret
+          value: finops-access
+        - name: monitoring.enabled
+          value: "true"
+        - name: vpa.enabled
+          value: "true"
+        - name: image.repository
+          value: REPLACE_WITH_IMAGE_REPOSITORY
+        - name: image.tag
+          value: REPLACE_WITH_IMAGE_TAG
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: demo
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

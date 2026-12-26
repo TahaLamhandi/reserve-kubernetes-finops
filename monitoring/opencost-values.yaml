@@ -1,0 +1,22 @@
+opencost:
+  prometheus:
+    internal:
+      namespaceName: monitoring
+      serviceName: monitoring-kube-prometheus-prometheus
+      port: 9090
+  exporter:
+    defaultClusterId: kind-finops
+  customPricing:
+    enabled: true
+    provider: custom
+    costModel:
+      CPU: 0.031611
+      RAM: 0.004237
+  metrics:
+    kubeStateMetrics:
+      emitKsmV1Metrics: false
+      emitKsmV1MetricsOnly: false
+    serviceMonitor:
+      enabled: true
+  ui:
+    enabled: true

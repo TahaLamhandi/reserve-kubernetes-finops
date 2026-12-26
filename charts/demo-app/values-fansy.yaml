@@ -1,0 +1,17 @@
+image:
+  repository: fansy
+  tag: showcase-v5
+auth:
+  existingSecret: finops-access
+monitoring:
+  enabled: true
+  trafficRoute: /api/store/.*
+vpa:
+  enabled: true
+resources:
+  requests:
+    cpu: 600m
+    memory: 512Mi
+  limits:
+    cpu: 750m
+    memory: 768Mi

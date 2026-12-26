@@ -1,0 +1,91 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#121b2b"><title>Reserve Lab — Fansy results</title>
+  <link rel="stylesheet" href="/assets/studio.css">
+  <script src="/assets/studio.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#evidence">Skip to results</a>
+  <header><a class="wordmark" href="/experience/"><i aria-hidden="true"></i> RESERVE</a>
+    <nav aria-label="Lab navigation"><a href="#evidence">Results</a><a href="#cluster">Kubernetes</a><a href="#console">Apply</a></nav>
+    <a class="nav-go" href="http://localhost:8000" target="_blank" rel="noopener">Open Fansy ↗</a>
+  </header>
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyeline"><span class="dot"></span> FANSY · RESERVE LAB</div>
+        <h1>CAPACITY<br><em>UNDER TEST.</em></h1>
+        <p>Compare the live Fansy store with a candidate using fewer resources. Review performance before applying a change to Kubernetes.</p>
+        <div class="cta"><a class="primary" href="#evidence">See comparison ↓</a><a class="textlink" href="/experience/#connect">Experiment setup ↗</a></div>
+      </div>
+      <figure class="reservation" aria-label="Requested capacity comparison">
+        <div class="dial-stage"><div class="dial"><div class="dial-inner" aria-live="polite"><small id="gauge-label">CPU REQUEST REDUCTION</small><strong id="gauge">—</strong><span id="gauge-percent"></span></div></div></div>
+        <div class="selector" role="group" aria-label="Resource to inspect"><button data-resource="cpu" type="button" aria-pressed="true">CPU</button><button data-resource="memory" type="button" aria-pressed="false">Memory</button></div>
+        <figcaption class="hero-result"><span id="hero-source">Waiting for Fansy measurements</span><span id="hero-latency" hidden></span></figcaption>
+      </figure>
+    </section>
+
+    <section id="evidence" class="light">
+      <div class="section-title"><div><div class="eyeline ink">MEASURED RESULTS</div><h2>Before <em>/</em> after.</h2></div><span class="run-pill" id="phase" role="status">Connecting</span></div>
+      <p class="lab-note" id="note">Waiting for a Fansy experiment.</p>
+      <p class="lab-note" id="stale-report" role="status" hidden>The deployed Fansy image or requests have changed. These results are historical. Run a fresh experiment to review the current deployment.</p>
+      <div id="evidence-empty" class="lab-panel">Connect Fansy in Reserve and run the traffic script from the terminal. This page updates when the test finishes.</div>
+      <div id="report-area" hidden>
+        <div class="evidence-grid">
+          <div class="receipt"><small>ESTIMATED RESERVATION SAVINGS</small><div class="giant" id="savings">—</div><p id="dollars"></p>
+            <div class="divider"></div><small>WHAT WAS COMPARED</small><p>Same Fansy image, shopping mix, duration, and request rate. The candidate runs on a separate Kubernetes deployment until you approve it.</p>
+          </div>
+          <div class="score">
+            <div class="score-top"><span>FANSY STOREFRONT</span><span id="test-rate"></span></div>
+            <table><thead><tr><th>Measure</th><th>Live baseline</th><th>Tested candidate</th></tr></thead><tbody id="metrics"></tbody></table>
+            <div id="verdict" class="verdict" aria-live="polite"></div>
+            <div class="grafana-links"><a id="before" class="outline" target="_blank" rel="noopener">Grafana before ↗</a><a id="after" class="outline" target="_blank" rel="noopener">Grafana after · candidate ↗</a>
+              <a id="after-live" class="outline" target="_blank" rel="noopener" hidden>Grafana after · applied ↗</a><button id="export" class="export" type="button">Download results</button></div>
+            <p class="micro">The table reports k6 client measurements. Grafana links open their matching Prometheus windows. If Grafana asks you to sign in, username is <code>admin</code> and <code>.\scripts\copy-grafana-login.ps1</code> copies the password.</p>
+          </div>
+        </div>
+        <details class="replay">
+          <summary>Replay the load test</summary>
+          <div class="section-title"><p>Compare the same elapsed time in both runs.</p><select id="trace-metric" aria-label="Telemetry metric"><option value="cpu">CPU usage · m</option><option value="memory">Memory usage · MiB</option><option value="latency">Server p95 · ms</option></select></div>
+          <div class="trace-legend"><span>Baseline</span><span>Candidate</span><output id="trace-time"></output></div>
+          <canvas id="trace" aria-label="Baseline and candidate measurements aligned by elapsed seconds"></canvas>
+          <label for="scrubber">Elapsed test time</label><input type="range" id="scrubber" min="0" max="100" value="50"><div id="trace-readout" aria-live="polite"></div>
+        </details>
+      </div>
+    </section>
+
+    <section id="cluster" class="light cluster-section">
+      <div class="section-title"><div><div class="eyeline ink">KIND-WITNESS / DEMO</div><h2>Kubernetes <em>changes.</em></h2></div>
+        <button id="refresh-cluster" class="outline" type="button">Refresh live cluster</button></div>
+      <div class="cluster-grid">
+        <article class="lab-panel"><h3>Captured baseline</h3><p class="micro">Requests on <code>deployment/fansy</code> when traffic began.</p><div id="cluster-before">Waiting for a run.</div></article>
+        <article class="lab-panel"><h3>Live Fansy deployment</h3><p class="micro">Read directly from Kubernetes. This changes after approval.</p><div id="cluster-live">Reading Kubernetes…</div></article>
+        <article class="lab-panel"><h3>Applied and verified</h3><p class="micro">Captured after the store passes its post-change load check.</p><div id="cluster-after">Waiting for approval and verification.</div></article>
+      </div>
+      <section id="headlamp" class="kubectl" aria-labelledby="headlamp-title">
+        <h3 id="headlamp-title">Inspect the live cluster in Headlamp</h3>
+        <p>Run the command from the project folder and paste the copied read-only token. Explore the <code>demo</code> namespace map, then open <code>Workloads → Deployments → fansy</code> to see its pods and rollout status. The live deployment panel above shows its CPU and memory requests before and after approval.</p>
+        <div><code id="cluster-command">.\.venv\Scripts\python.exe scripts/open-cluster.py</code><div class="headlamp-actions"><button id="copy-kubectl" class="outline" type="button">Copy command</button><a class="outline" href="http://localhost:8081/c/kind-witness/map?namespace=demo&amp;group=namespace" target="_blank" rel="noopener">Open cluster map ↗</a></div></div>
+      </section>
+    </section>
+
+    <section id="console" class="console">
+      <div class="section-title"><div><div class="eyeline"><span class="dot"></span> DEPLOYMENT REVIEW</div><h2>Apply the <em>change.</em></h2></div></div>
+      <div class="console-grid">
+        <div class="controls">
+          <p>The live store is resized only after a passing comparison and your approval. Reserve applies the Git revision through Argo CD and runs a fresh verification.</p>
+          <label for="credential">Reviewer token</label><input id="credential" type="password" autocomplete="off" placeholder="Paste your REX token">
+          <p class="micro">Run <code>.\scripts\rex.cmd token</code> to copy it, or connect Fansy in Reserve in this tab.</p>
+          <button id="approve" class="primary" type="button" hidden>Apply changes ↗</button><button id="rollback" class="outline" type="button" hidden>Restore baseline</button>
+          <div id="error" role="alert"></div>
+        </div>
+        <div class="progress"><div class="progress-title"><small>EXPERIMENT PROGRESS</small><span id="run-id"></span></div>
+          <ol id="steps"></ol><div id="sync-note" class="micro"></div></div>
+      </div>
+    </section>
+  </main>
+  <footer><a class="wordmark" href="/experience/"><i aria-hidden="true"></i> RESERVE</a><span>Fansy results</span><a href="#top">Back to top ↑</a></footer>
+</body>
+</html>
